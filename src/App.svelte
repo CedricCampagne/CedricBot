@@ -2,12 +2,17 @@
   import svelteLogo from './assets/svelte.svg'
   import viteLogo from '/vite.svg'
   import Counter from './lib/Counter.svelte'
+  import { onMount } from 'svelte';
   import ConversationHistory from './ConversationHistory.svelte';
   import ConversationContent from './ConversationContent.svelte';
+  import Token from './Token.svelte';
+  // const myKey = localStorage.getItem("apiKeys");
+  // console.log(myKey);
 </script>
 
 <main>
   <div class="main__container">
+    <!-- <Token></Token> -->
     <ConversationHistory></ConversationHistory>
     <ConversationContent></ConversationContent>
   </div>
@@ -17,9 +22,11 @@
   .main__container{
     display: flex;
     padding: 2rem;
+    width: 80%;
+    margin: auto;
   }
 
-  @media (max-width: 615px){
+  @media (max-width: 640px){
     .main__container{
       display: flex;
       flex-direction: column;

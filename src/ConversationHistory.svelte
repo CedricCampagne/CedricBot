@@ -3,7 +3,7 @@
 </script>
 
 <section class="conversation__history">
-    <h2 class="conversation__title">{conversationHistoryTitle}</h2>
+      <h2 class="conversation__title">{conversationHistoryTitle}</h2>
     <ul>
         <li>conversation 1 <button class="li__delete">X</button></li>
         <li>conversation 2 <button class="li__delete">X</button></li>
@@ -12,8 +12,8 @@
       </ul>
       <div class="conversation__input">
         <input type="text" id="conversation__title" placeholder="Nouveau titre de conversation">
-        <button type="button">Créer</button>
-      </div>
+        <button type="button" class="conversion__add">Créer</button>
+      </div>     
 </section>
 
 
@@ -29,7 +29,7 @@
   .conversation__history{
     background-color: rgb(59, 55, 55);
     color: #fff;
-    width: 175px;
+    width: 200px;
     height: 90vh;
     padding: 0.5rem;
     display: flex;
@@ -74,13 +74,27 @@
 
    input[type="text"]{
     outline: none;
+    padding: 0.5rem;
+    
   }
 
-  @media (max-width: 615px){
+  .conversion__add{
+    color: #fff;
+    background-color: blue;
+    border: none;
+    cursor: pointer;
+    padding: 0.5rem;
+   
+  }
+
+  
+  @media (max-width: 640px){
     .conversation__history{
     width: 100%;
     height: auto;
     align-items: center;
   }
+
+
   }
 </style>
