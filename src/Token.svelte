@@ -1,21 +1,32 @@
 <script>
-    
+    export let myKey = localStorage.getItem("apiKeys");
+    console.log(`log depuis token ${myKey}`);
+    let keyInput = "";
+    function tokenAdd(event){
+        event.preventDefault();
+        console.log(keyInput);
+        localStorage.setItem("apiKeys" , keyInput);
+        keyInput ="";
+        console.log(myKey);
+    }    
 </script>
 
 
 <section class="form__token">
     <form class ="authentification">
-        <label for="token">Merci de renseigner votre clé API Mistral</label>
-        <input type="text" id="token">
-        <button type="submit">Valider</button>
+        {#if !myKey}
+            <label for="token">Merci de renseigner votre clé API Mistral</label>
+            <input type="text" id="token" bind:value={keyInput}>
+            <button type="submit" onclick={tokenAdd}>Valider</button>
+            {:else}
+            <p>Une Clé API mistral est déjà renseingée</p>   
+            <button type="submit">Continuer vers l'application</button>
+        {/if}
     </form>
 </section>
 
 
-
-
 <style>
-
     .form__token{
         width: 50%;
         margin: 5rem auto;

@@ -1,10 +1,13 @@
 <script>
-   
+  // import myKey from './App.svelte';
     let userQuestion = $state("");
     let answer = $state("j'attends votre première question !!!");
     let questionAsk = $state("Posez votre première question !!! ");
-    const myKey = localStorage.getItem("apiKeys");
-     console.log(myKey);
+    let myKey = localStorage.getItem("apiKeys");
+    //let myKey = "test";
+
+     let error = null;
+     let loading = false;
 
     async function sendToMistral(){
         if(!userQuestion){
@@ -12,7 +15,8 @@
             return;
         }
 
-        const response = await fetch("https://api.mistral.ai/v1/chat/completions",{
+        try{
+          const response = await fetch("https://api.mistral.ai/v1/chat/completions",{
             method: "POST",
             headers: {
                 "Authorization": `Bearer ${myKey}`,
@@ -26,10 +30,23 @@
                 temperature: 0.7
             })
         });
-        const data = await response.json();
-        answer = data.choices[0].message.content;
-        questionAsk = userQuestion;
-        userQuestion = "";
+
+          if(!response.ok){
+          throw new Error(`Erreur serveur : ${response.status}`);
+
+        }
+
+          const data = await response.json();
+                  answer = data.choices[0].message.content;
+                  questionAsk = userQuestion;
+                  userQuestion = "";
+
+        } catch (err){
+          error =err.message;
+          console.log(err);
+        }
+                      
+        
     }
 
 </script>

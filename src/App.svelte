@@ -6,15 +6,15 @@
   import ConversationHistory from './ConversationHistory.svelte';
   import ConversationContent from './ConversationContent.svelte';
   import Token from './Token.svelte';
-  // const myKey = localStorage.getItem("apiKeys");
-  // console.log(myKey);
+  import myKey from './Token.svelte'
 </script>
 
 <main>
   <div class="main__container">
+    
     <!-- <Token></Token> -->
     <ConversationHistory></ConversationHistory>
-    <ConversationContent></ConversationContent>
+    <ConversationContent></ConversationContent>    
   </div>
 </main>
 
