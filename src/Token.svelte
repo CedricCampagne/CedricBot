@@ -6,8 +6,10 @@
         event.preventDefault();
         console.log(keyInput);
         localStorage.setItem("apiKeys" , keyInput);
+        myKey = localStorage.getItem("apiKeys");
         keyInput ="";
         console.log(myKey);
+        
     }    
 </script>
 
@@ -19,7 +21,7 @@
             <input type="text" id="token" bind:value={keyInput}>
             <button type="submit" onclick={tokenAdd}>Valider</button>
             {:else}
-            <p>Une Clé API mistral est déjà renseingée</p>   
+            <p>Votre clé API mistral est bien enregistrée</p>   
             <button type="submit">Continuer vers l'application</button>
         {/if}
     </form>

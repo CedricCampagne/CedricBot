@@ -6,15 +6,17 @@
   import ConversationHistory from './ConversationHistory.svelte';
   import ConversationContent from './ConversationContent.svelte';
   import Token from './Token.svelte';
-  import myKey from './Token.svelte'
+  import { myKey } from "../store";
 </script>
 
 <main>
   <div class="main__container">
-    
-    <!-- <Token></Token> -->
-    <ConversationHistory></ConversationHistory>
-    <ConversationContent></ConversationContent>    
+    {#if !myKey }
+      <Token></Token>
+      {:else}
+      <ConversationHistory></ConversationHistory>
+      <ConversationContent></ConversationContent>
+    {/if}
   </div>
 </main>
 

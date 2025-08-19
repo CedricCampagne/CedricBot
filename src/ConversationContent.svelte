@@ -1,76 +1,80 @@
 <script>
-  // import myKey from './App.svelte';
-    let userQuestion = $state("");
-    let answer = $state("j'attends votre première question !!!");
-    let questionAsk = $state("Posez votre première question !!! ");
-    let myKey = localStorage.getItem("apiKeys");
-    //let myKey = "test";
-
-     let error = null;
-     let loading = false;
-
+  import { myKey } from "../store";
+  import Markdown from 'svelte-exmarkdown';
+  let userQuestion = $state("");
+  //let answer = $state("j'attends votre première question !!!");
+  let answer = $state(["j'attends votre première question !!!"]);
+  let newAnswer = "";
+  let questionAsk = $state("Posez votre première question !!! ");
+  let error = null;
+  let loading = false;
+  
+  let testMd = "# titre **text en gras** et une liste :\- 1";
+  
+  console.log(myKey);
     async function sendToMistral(){
-        if(!userQuestion){
-            console.log("chaine vide ou falsy");
-            return;
-        }
+      if(!userQuestion){
+        console.log("chaine vide ou falsy");
+        alert("Merci de poser votre question");
+        return;
+      }
 
-        try{
-          const response = await fetch("https://api.mistral.ai/v1/chat/completions",{
-            method: "POST",
-            headers: {
-                "Authorization": `Bearer ${myKey}`,
-                "Content-Type": "application/json"
-            },
-            body: JSON.stringify({
-                model: "mistral-large-latest",
-                messages: [
-                            { role: "user", content: userQuestion }
-                ],
-                temperature: 0.7
-            })
-        });
+      try{
+        const response = await fetch("https://api.mistral.ai/v1/chat/completions",{
+          method: "POST",
+          headers: {
+              "Authorization": `Bearer ${myKey}`,
+              "Content-Type": "application/json"
+          },
+          body: JSON.stringify({
+              model: "mistral-large-latest",
+              messages: [
+                          { role: "user", content: userQuestion }
+              ],
+              temperature: 0.7
+          })
+      });
 
-          if(!response.ok){
-          throw new Error(`Erreur serveur : ${response.status}`);
+      if(!response.ok){
+      throw new Error(`Erreur serveur : ${response.status}`);
+      }
 
-        }
-
-          const data = await response.json();
-                  answer = data.choices[0].message.content;
-                  questionAsk = userQuestion;
-                  userQuestion = "";
+        const data = await response.json();
+        newAnswer = data.choices[0].message.content;
+        answer.push(newAnswer);
+        console.log(answer);
+        questionAsk = userQuestion;
+        userQuestion = "";
 
         } catch (err){
           error =err.message;
           console.log(err);
         }
-                      
-        
     }
 
 </script>
 
 <section class="conversation__content">
     <div class="question__container">
-        <input type="text" id="user__question" bind:value={userQuestion}>
-        <button type="button" onclick={sendToMistral}>Poser la question</button>
+      <input type="text" id="user__question" bind:value={userQuestion}>
+      <button type="button" onclick={sendToMistral}>Poser la question</button>
+      
     </div>
+      
+    <div class="question">
+      <p>
+        
+        {questionAsk}
+      </p>
+    </div>
+        
 
-        <div class="question">
-          <p>
-            {questionAsk}
-            <!-- Lorem ipsum, dolor sit amet consectetur adipisicing elit. Illum,
-            reiciendis! Facere libero provident, mollitia dolorum assumenda ab adipisci ipsum excepturi quae voluptas minus, nulla iure? 
-            Quidem sequi exercitationem doloremque illo. -->
-          </p>
-        </div>
-
-        <div class="answer">
-          <p>
-            {answer}
-          </p>
-        </div>
+    {#each answer as newp }
+      <div class="answer">
+        <!-- <p>{newp}</p>     -->
+         <p><Markdown md={newp} /> </p>
+      </div>
+    {/each}
         
 </section>
 
@@ -81,12 +85,16 @@
     flex-direction: column;
     align-items: center;
     width: 100%;
+    height: 90vh;
     padding: 1rem;
-    background-color: rgb(250, 248, 248)
+    background-color: rgb(250, 248, 248);
+    overflow-y: scroll;
+    position: relative;
   }
 
   .question__container{
     padding: 1rem;
+    
   }
 
   .question{
@@ -99,10 +107,13 @@
     border-radius: 10px;
   }
 
+  
+
   .answer{
     background-color: rgb(231, 222, 222);
     padding: 1rem;
     margin-right: auto;
+    margin-bottom: 2rem;
     width: 80%;
     border-radius: 10px;
   }
