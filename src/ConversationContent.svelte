@@ -1,6 +1,41 @@
 <script>
-  import { myKey } from "../store";
+  import { get } from "svelte/store";
+  import { messagesToAdd, myKey } from "../store";
+  import {messages} from "../store";
   import Markdown from 'svelte-exmarkdown';
+
+  // async function getFromPb(){
+  //   const pbGet = await fetch('http://127.0.0.1:8090/api/collections/messages/records');
+  //   const pbGetData = await pbGet.json();
+  //   console.log(pbGetData.items);
+  //   messages.set(pbGetData.items);
+  //   console.log($messages);
+  // }
+  // getFromPb();
+
+  async function postPb() {
+    const message = get(messagesToAdd);
+    try{
+      const pbPost = await fetch('http://127.0.0.1:8090/api/collections/messages/records',{
+      method:"POST",
+      headers:{
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(message)
+    });
+
+    if(!pbPost.ok){
+      throw new Error(`Erreur PB : ${pbPost.status}`);
+    }
+    const result = await pbPost.json();
+    console.log(`Message ajouté : ${result.content}`);
+
+    }catch(error){
+      console.log(`Erreru lors de l'envoi du message : ${error}`);
+    }
+  }
+  // postPb();
+  
   let userQuestion = $state("");
   //let answer = $state("j'attends votre première question !!!");
   let answer = $state(["j'attends votre première question !!!"]);
@@ -39,7 +74,6 @@
         const data = await response.json();
         newAnswer = data.choices[0].message.content;
         answer.push(newAnswer);
-        console.log(answer);
         questionAsk = userQuestion;
         userQuestion = "";
 
@@ -49,7 +83,6 @@
           console.log(err);
         }
     }
-
 </script>
 
 <section class="conversation__content markdown-body">

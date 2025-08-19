@@ -153,4 +153,8 @@ Lecture doc du package pour installation ```npm i svelte-exmarkdown``` et utilis
 
 ## Jour 3
 
-### Etape 1
+### Etape 1 : Mettre en place un backend Pocketbase
+
+- _Fait_ :
+- _A refaire_ :
+- _Difficultés_ :

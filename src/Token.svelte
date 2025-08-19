@@ -3,8 +3,7 @@
     // export let myKey = localStorage.getItem("apiKeys");
    export let apiKey = localStorage.getItem("apiKeys");
     myKey.set(apiKey);
-    console.log(`apikey est ${apiKey}`);
-    console.log(`myKey est ${$myKey}`);
+   
     // myKey.set(apiKey);
     // console.log(!$myKey);
     // console.log(`log depuis token ${$myKey}`);
@@ -15,8 +14,6 @@
         localStorage.setItem("apiKeys" , keyInput);
         apiKey = localStorage.getItem("apiKeys");
         myKey.set(apiKey);
-        console.log("Clé API actuelle :", $myKey);
-        console.log($myKey);
     }
 </script>
 
