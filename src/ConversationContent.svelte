@@ -8,10 +8,7 @@
   let questionAsk = $state("Posez votre première question !!! ");
   let error = null;
   let loading = false;
-  
-  let testMd = "# titre **text en gras** et une liste :\- 1";
-  
-  console.log(myKey);
+
     async function sendToMistral(){
       if(!userQuestion){
         console.log("chaine vide ou falsy");
@@ -23,7 +20,7 @@
         const response = await fetch("https://api.mistral.ai/v1/chat/completions",{
           method: "POST",
           headers: {
-              "Authorization": `Bearer ${myKey}`,
+              "Authorization": `Bearer ${$myKey}`,
               "Content-Type": "application/json"
           },
           body: JSON.stringify({
@@ -48,13 +45,14 @@
 
         } catch (err){
           error =err.message;
+          alert(`l'application a rentré un probleme : ${error}`);
           console.log(err);
         }
     }
 
 </script>
 
-<section class="conversation__content">
+<section class="conversation__content markdown-body">
     <div class="question__container">
       <input type="text" id="user__question" bind:value={userQuestion}>
       <button type="button" onclick={sendToMistral}>Poser la question</button>
@@ -70,9 +68,9 @@
         
 
     {#each answer as newp }
-      <div class="answer">
+      <div class="answer ">
         <!-- <p>{newp}</p>     -->
-         <p><Markdown md={newp} /> </p>
+         <p><Markdown md={newp} /></p>
       </div>
     {/each}
         
@@ -98,7 +96,7 @@
   }
 
   .question{
-    width: 20%;
+    width: 30%;
     margin-top: 2rem;
     margin-bottom: 2rem ;
     margin-left: auto;
@@ -113,6 +111,7 @@
     background-color: rgb(231, 222, 222);
     padding: 1rem;
     margin-right: auto;
+    margin-left: auto;
     margin-bottom: 2rem;
     width: 80%;
     border-radius: 10px;

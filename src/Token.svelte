@@ -1,33 +1,40 @@
 <script>
-    export let myKey = localStorage.getItem("apiKeys");
-    console.log(`log depuis token ${myKey}`);
+    import { myKey } from "../store";
+    // export let myKey = localStorage.getItem("apiKeys");
+   export let apiKey = localStorage.getItem("apiKeys");
+    myKey.set(apiKey);
+    console.log(`apikey est ${apiKey}`);
+    console.log(`myKey est ${$myKey}`);
+    // myKey.set(apiKey);
+    // console.log(!$myKey);
+    // console.log(`log depuis token ${$myKey}`);
     let keyInput = "";
     function tokenAdd(event){
         event.preventDefault();
         console.log(keyInput);
         localStorage.setItem("apiKeys" , keyInput);
-        myKey = localStorage.getItem("apiKeys");
-        keyInput ="";
-        console.log(myKey);
-        
-    }    
+        apiKey = localStorage.getItem("apiKeys");
+        myKey.set(apiKey);
+        console.log("Clé API actuelle :", $myKey);
+        console.log($myKey);
+    }
 </script>
-
 
 <section class="form__token">
     <form class ="authentification">
-        {#if !myKey}
+        {#if !$myKey}
+            <p>Pas de clé API enregistrée.</p>
             <label for="token">Merci de renseigner votre clé API Mistral</label>
             <input type="text" id="token" bind:value={keyInput}>
             <button type="submit" onclick={tokenAdd}>Valider</button>
-            {:else}
+        {:else}
+            <p>Votre clé API est enregistrée</p>
+            <!-- {:else}
             <p>Votre clé API mistral est bien enregistrée</p>   
-            <button type="submit">Continuer vers l'application</button>
+            <button type="submit">Continuer vers l'application</button> -->
         {/if}
     </form>
 </section>
-
-
 <style>
     .form__token{
         width: 50%;

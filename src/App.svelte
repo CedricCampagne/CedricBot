@@ -7,11 +7,12 @@
   import ConversationContent from './ConversationContent.svelte';
   import Token from './Token.svelte';
   import { myKey } from "../store";
+
 </script>
 
 <main>
-  <div class="main__container">
-    {#if !myKey }
+  <div class="main__container">    
+     {#if !$myKey }
       <Token></Token>
       {:else}
       <ConversationHistory></ConversationHistory>

@@ -1,3 +1,4 @@
 import { writable } from "svelte/store";
 
-export let myKey = localStorage.getItem("apiKeys");
+const savedKey = localStorage.getItem("apiKeys");
+export let myKey = writable(savedKey) ;
