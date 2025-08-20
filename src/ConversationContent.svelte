@@ -1,114 +1,169 @@
 <script>
   import { get } from "svelte/store";
   import { messagesToAdd, myKey } from "../store";
-  import {messages} from "../store";
+  import {message} from "../store";
   import Markdown from 'svelte-exmarkdown';
+  import { onMount } from "svelte";
+   function createTimestamp() {
+     // Utilisation de Date.now() qui retourne un nombre (millisecondes depuis 1970)
+      
+     
+     return Date.now();
+   }
+  // let monTimestamp = createTimestamp() ;
+  // monTimestamp = Number(monTimestamp);
+  // console.log(monTimestamp);
 
-  // async function getFromPb(){
-  //   const pbGet = await fetch('http://127.0.0.1:8090/api/collections/messages/records');
-  //   const pbGetData = await pbGet.json();
-  //   console.log(pbGetData.items);
-  //   messages.set(pbGetData.items);
-  //   console.log($messages);
-  // }
-  // getFromPb();
-
-  async function postPb() {
-    const message = get(messagesToAdd);
-    try{
-      const pbPost = await fetch('http://127.0.0.1:8090/api/collections/messages/records',{
-      method:"POST",
-      headers:{
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(message)
-    });
-
-    if(!pbPost.ok){
-      throw new Error(`Erreur PB : ${pbPost.status}`);
+  async function getFromPb(){
+     const pbGet = await fetch('http://127.0.0.1:8090/api/collections/messages/records?sort=+time');
+     const pbGetData = await pbGet.json();
+     console.log(pbGetData.items);
+     console.log($message);
+     message.set(pbGetData.items);
+     console.log($message);
+    document.querySelector('.conversation__container').scrollTop = 0;     
     }
-    const result = await pbPost.json();
-    console.log(`Message ajouté : ${result.content}`);
 
-    }catch(error){
-      console.log(`Erreru lors de l'envoi du message : ${error}`);
-    }
-  }
-  // postPb();
-  
+  onMount(async ()=>{
+    await getFromPb();
+  })
+
   let userQuestion = $state("");
-  //let answer = $state("j'attends votre première question !!!");
-  let answer = $state(["j'attends votre première question !!!"]);
+
+  async function postQuestion() {
+  let add = get(messagesToAdd);
+  messagesToAdd.set({
+    ...add, content: userQuestion,
+    is_ai_response: false,
+    time: createTimestamp()
+  });
+
+  add = get(messagesToAdd);
+
+     try{
+       const pbPost = await fetch('http://127.0.0.1:8090/api/collections/messages/records',{
+       method:"POST",
+       headers:{
+         'Content-Type': 'application/json'
+       },
+       body: JSON.stringify(add)
+     });
+
+     if(!pbPost.ok){
+       throw new Error(`Erreur PB : ${pbPost.status}`);
+     }
+     const result = await pbPost.json();
+    //  console.log(`Message ajouté : ${result.content}`);
+
+     }catch(error){
+       console.log(`Erreur lors de l'envoi du message : ${error}`);
+     }
+  }
+
+  let answer = $state([]);
   let newAnswer = "";
-  let questionAsk = $state("Posez votre première question !!! ");
+  let questionAsk = $state("Merci de poser une question");
   let error = null;
   let loading = false;
 
-    async function sendToMistral(){
-      if(!userQuestion){
-        console.log("chaine vide ou falsy");
-        alert("Merci de poser votre question");
-        return;
-      }
+  async function postResponse() {
+  let add = get(messagesToAdd);
+  messagesToAdd.set({
+    ...add, content: newAnswer,
+    is_ai_response: true,
+    time: createTimestamp()
+  });
 
-      try{
-        const response = await fetch("https://api.mistral.ai/v1/chat/completions",{
-          method: "POST",
-          headers: {
-              "Authorization": `Bearer ${$myKey}`,
-              "Content-Type": "application/json"
-          },
-          body: JSON.stringify({
-              model: "mistral-large-latest",
-              messages: [
-                          { role: "user", content: userQuestion }
-              ],
-              temperature: 0.7
-          })
-      });
+  add = get(messagesToAdd);
 
-      if(!response.ok){
-      throw new Error(`Erreur serveur : ${response.status}`);
-      }
+     try{
+       const pbPost = await fetch('http://127.0.0.1:8090/api/collections/messages/records',{
+       method:"POST",
+       headers:{
+         'Content-Type': 'application/json'
+       },
+       body: JSON.stringify(add)
+     });
 
-        const data = await response.json();
-        newAnswer = data.choices[0].message.content;
-        answer.push(newAnswer);
-        questionAsk = userQuestion;
-        userQuestion = "";
+     if(!pbPost.ok){
+       throw new Error(`Erreur PB : ${pbPost.status}`);
+     }
+     const result = await pbPost.json();
+     console.log(`Message ajouté : ${result.content}`);
 
-        } catch (err){
-          error =err.message;
-          alert(`l'application a rentré un probleme : ${error}`);
-          console.log(err);
-        }
+     }catch(error){
+       console.log(`Erreur lors de l'envoi du message : ${error}`);
+     }
+  }
+
+  async function sendToMistral(){
+    if(!userQuestion){
+      console.log("chaine vide ou falsy");
+      alert("Merci de poser votre question");
+      return;
     }
+
+    try{
+      const response = await fetch("https://api.mistral.ai/v1/chat/completions",{
+        method: "POST",
+        headers: {
+            "Authorization": `Bearer ${$myKey}`,
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            model: "mistral-large-latest",
+            messages: [
+                        { role: "user", content: userQuestion }
+            ],
+            temperature: 0.7
+        })
+    });
+
+    if(!response.ok){
+    throw new Error(`Erreur serveur : ${response.status}`);
+    }
+
+    const data = await response.json();
+    newAnswer = data.choices[0].message.content;
+    answer.push(newAnswer);
+    questionAsk = userQuestion;
+    await postQuestion();
+    await postResponse();
+    await getFromPb();
+    userQuestion = "";
+    } catch (err){
+      error =err.message;
+      alert(`l'application a rentré un probleme : ${error}`);
+      console.log(err);
+    }
+  }
 </script>
 
-<section class="conversation__content markdown-body">
-    <div class="question__container">
-      <input type="text" id="user__question" bind:value={userQuestion}>
-      <button type="button" onclick={sendToMistral}>Poser la question</button>
-      
-    </div>
-      
+<section class="conversation__content markdown-body">  
+  <div class="conversation__container">
+  {#if $message.length > 0}
+    {#each $message as e (e.id) }
+    {#if e.is_ai_response === false}
     <div class="question">
-      <p>
-        
-        {questionAsk}
-      </p>
+      <p><Markdown md={e.content} /></p>
     </div>
-        
-
-    {#each answer as newp }
+    {:else}
       <div class="answer ">
-        <!-- <p>{newp}</p>     -->
-         <p><Markdown md={newp} /></p>
-      </div>
-    {/each}
-        
-</section>
+        <p><Markdown md={e.content} /></p>
+    </div>
+    {/if}
+  {/each}
+  {:else}
+  <p>Pas de message a afficher</p>
+  {/if}
+  </div>
 
+  <div class="question__container">
+    <input type="text" id="user__question" bind:value={userQuestion}>
+    <button type="button" onclick={sendToMistral}>Poser la question</button>
+  </div>
+
+</section>
 
 <style>
     .conversation__content{
@@ -117,17 +172,20 @@
     align-items: center;
     width: 100%;
     height: 90vh;
-    padding: 1rem;
-    background-color: rgb(250, 248, 248);
+    background-color: rgb(250, 248, 248); 
+  }
+
+  .conversation__container{
+    margin-top: 5rem;
     overflow-y: scroll;
-    position: relative;
+    width: 100%;
+    height: 90vh;
   }
 
-  .question__container{
-    padding: 1rem;
-    
+  .conversation__container p{
+    margin-top: 5rem;
+    text-align: center;
   }
-
   .question{
     width: 30%;
     margin-top: 2rem;
@@ -137,8 +195,6 @@
     background-color: #fff;
     border-radius: 10px;
   }
-
-  
 
   .answer{
     background-color: rgb(231, 222, 222);
@@ -152,6 +208,19 @@
 
   input[type="text"]{
     outline: none;
+  }
+
+  .question__container{
+    padding: 1rem;
+    background-color: rgb(231, 222, 222);
+    width: 100%;
+    border-top: 1px solid #000;
+    border-bottom: 1px solid #000;
+    border-right: 1px solid #000;
+  }
+
+  #user__question{
+    width: 80%;
   }
 
   @media (max-width: 1120px) {
