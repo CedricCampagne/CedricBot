@@ -155,6 +155,51 @@ Lecture doc du package pour installation ```npm i svelte-exmarkdown``` et utilis
 
 ### Etape 1 : Mettre en place un backend Pocketbase
 
+- _Fait_ : Création de Pocketbase au projet O'chat ```npm install pocketbase```
+  Création d'une collection _messages_ selon le modele fournie dans l'enoncé
+- _A refaire_ : Penser à définir dès le départ les ```API Rules``` de la collection pour permettre toutes les opérations nécessaires
+- _Difficultés_ : RAS relecture des notes de la SA06 pour les commandes à exécuter  
+ex : ```./pocketbase serve``` et l'adresse de l'API ```http://127.0.0.1:8090/_/```
+
+### Etape 2 : Mettre en place les requêtes d'enregistrement
+
+- _Fait_ : Création de deux fonctions pour enregistrer dans la collection les messages correspondants à la question de l'utilisateur et la réponse de Mistral
+- _A refaire_ : Factoriser mes deux fonctions (seule le ```is_ai_response :false ou true```diffère) pour enregistrer le message question/réponse.
+- _Difficultés_ : Découverte des syntaxes liées a Svelte, comme ```let add = get(messagesToAdd);``` pour accéder ou modifier les données :
+
+ ```js
+  messagesToAdd.set({
+    ...add, content: newAnswer,
+    is_ai_response: true,
+    time: createTimestamp()
+  });
+  ```
+
+### Etape 3 : Différencier les messages IA et humain
+
+- _Fait_ : Utilisation de deux fonctions pour enregistrer les messages dans Pocketbase en passant la valeur appropriée de ```is_ai_response```
+- _A refaire_ : Modifier les deux fonctions pour factoriser le code en passant des paramètres, afin d’éviter d’avoir deux fonctions quasiment identiques
+- _Difficultés_ : Adapter le code déjà existant et fonctionnel, qui ne prenait pas en compte la relation avec Pocketbase  
+Je pense ne pas avoir pris suffisamment de temps en amont pour bien définir les étapes à mettre en place
+
+## Jour 4
+
+### Etape 1 :  Mettre en place un système de conversations
+
 - _Fait_ :
 - _A refaire_ :
 - _Difficultés_ :
+
+### Etape 2 :  Mettre en place une sidebar pour gérer les conversations
+
+- _Fait_ :
+- _A refaire_ :
+- _Difficultés_ :
+
+### Etape 3 :  On fait fonctionner tout ça
+
+- _Fait_ :
+- _A refaire_ :
+- _Difficultés_ :
+
+### Bonus

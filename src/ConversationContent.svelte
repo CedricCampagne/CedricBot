@@ -15,12 +15,12 @@
   // console.log(monTimestamp);
 
   async function getFromPb(){
-     const pbGet = await fetch('http://127.0.0.1:8090/api/collections/messages/records?sort=+time');
-     const pbGetData = await pbGet.json();
-     console.log(pbGetData.items);
-     console.log($message);
-     message.set(pbGetData.items);
-     console.log($message);
+    const pbGet = await fetch('http://127.0.0.1:8090/api/collections/messages/records?sort=+time');
+    const pbGetData = await pbGet.json();
+    console.log(pbGetData.items);
+    console.log($message);
+    message.set(pbGetData.items);
+    console.log($message);
     document.querySelector('.conversation__container').scrollTop = 0;     
     }
 
@@ -40,24 +40,24 @@
 
   add = get(messagesToAdd);
 
-     try{
-       const pbPost = await fetch('http://127.0.0.1:8090/api/collections/messages/records',{
-       method:"POST",
-       headers:{
-         'Content-Type': 'application/json'
-       },
-       body: JSON.stringify(add)
-     });
+    try{
+      const pbPost = await fetch('http://127.0.0.1:8090/api/collections/messages/records',{
+      method:"POST",
+      headers:{
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(add)
+    });
 
-     if(!pbPost.ok){
-       throw new Error(`Erreur PB : ${pbPost.status}`);
-     }
-     const result = await pbPost.json();
-    //  console.log(`Message ajouté : ${result.content}`);
+    if(!pbPost.ok){
+      throw new Error(`Erreur PB : ${pbPost.status}`);
+    }
+    const result = await pbPost.json();
+  //  console.log(`Message ajouté : ${result.content}`);
 
-     }catch(error){
-       console.log(`Erreur lors de l'envoi du message : ${error}`);
-     }
+    }catch(error){
+      console.log(`Erreur lors de l'envoi du message : ${error}`);
+    }
   }
 
   let answer = $state([]);
@@ -159,7 +159,7 @@
   </div>
 
   <div class="question__container">
-    <input type="text" id="user__question" bind:value={userQuestion}>
+    <input type="text" id="user__question" placeholder="Tapez votre message..." bind:value={userQuestion}>
     <button type="button" onclick={sendToMistral}>Poser la question</button>
   </div>
 
@@ -180,6 +180,7 @@
     overflow-y: scroll;
     width: 100%;
     height: 90vh;
+    border: 1px solid #000;
   }
 
   .conversation__container p{
