@@ -24,15 +24,15 @@ export async function getMsg(){
     const id = get(idClick);
     console.log(`valeur idclik dans fonction getMsg : ${id}`);
     // `http://127.0.0.1:8090/api/collections/messages/records? &sort=+time`
-    const pbGet = await fetch(`http://127.0.0.1:8090/api/collections/messages/records?filter=link="${id}"&expand=link&sort=+time`);     
+    const pbGet = await fetch(`http://127.0.0.1:8090/api/collections/messages/records?filter=link="${id}"&expand=link&sort=+time`);
     const pbGetData = await pbGet.json();
     // console.log(pbGetData.items);
     // console.log($message);
     message.set(pbGetData.items);
-    message.subscribe(value =>{
-        console.log(JSON.stringify(value, null, 2));
-    })
-    // document.querySelector('.conversation__container').scrollTop = 0;   
-    console.log (`reponse get avec expand link idclick : ${message}`)
+     message.subscribe(value =>{
+         console.log(JSON.stringify(value, null, 2));
+     })
+    document.querySelector('.conversation__container').scrollTop = 0;
+    // console.log (`reponse get avec expand link idclick : ${message}`)
   }
 

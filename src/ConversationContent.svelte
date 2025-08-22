@@ -32,7 +32,7 @@
 
   idClick.subscribe((value) => {
   if (value) {
-    getMsg();
+     getMsg();
   }
 });
 

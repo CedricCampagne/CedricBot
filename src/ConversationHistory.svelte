@@ -4,9 +4,28 @@
   import {conv, convToAdd, idClick, getMsg} from "../store";
   import { get } from "svelte/store";
 
-  function delConv(){
-    console.log('del');
+  async function delConv(id){
+    console.log(`del ${id}`);
+
+    const msgDel = await fetch(`http://127.0.0.1:8090/api/collections/messages/records?filter=link="${id}"`)
+    const dataToDel = await msgDel.json();
+    console.log(dataToDel);
+      
+    for (const msg of dataToDel.items){
+      await fetch(`http://127.0.0.1:8090/api/collections/messages/records/${msg.id}`,{
+        method:'DELETE'
+      });
+    }
+
+    const convDel = await fetch(`http://127.0.0.1:8090/api/collections/conversations/records/${id}`,{
+      method:'DELETE',
+      headers:{
+        'Content-Type': 'application/json'
+      }     
+    })
+    getConv();
   }
+
   let userConv = "";
   let error = null;
   // let userConvTitlte = $state("");
@@ -16,7 +35,8 @@
     // console.log(pbGetData.items);
     // console.log($conv);
     conv.set(pbGetData.items);
-    // console.log($conv);
+    console.log($conv);
+    // idClick.set()
     }
 
   onMount(async ()=>{
@@ -67,7 +87,7 @@
 <section class="conversation__history">
       <h2 class="conversation__title">{conversationHistoryTitle}</h2>
      {#each $conv as conversation }
-        <li><span onclick={()=>{test(conversation.id)}}>{conversation.title}</span> <button class="li__delete" onclick={delConv}>X</button></li>
+        <li><span onclick={()=>{test(conversation.id)}}>{conversation.title}</span> <button class="li__delete" onclick={()=>{delConv(conversation.id)}}>X</button></li>
      {/each}
       <div class="conversation__input">
         <input type="text" id="conversation__title" bind:value={userConv} placeholder="Nouveau titre de conversation">
