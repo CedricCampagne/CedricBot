@@ -1,32 +1,40 @@
 <script>
   import { get } from "svelte/store";
-  import { messagesToAdd, myKey } from "../store";
-  import {message} from "../store";
+  import { messagesToAdd, myKey,getMsg } from "../store";
+  import {message, idClick} from "../store";
   import Markdown from 'svelte-exmarkdown';
   import { onMount } from "svelte";
+  
+
    function createTimestamp() {
      // Utilisation de Date.now() qui retourne un nombre (millisecondes depuis 1970)
-      
-     
      return Date.now();
    }
   // let monTimestamp = createTimestamp() ;
   // monTimestamp = Number(monTimestamp);
   // console.log(monTimestamp);
 
-  async function getFromPb(){
-    const pbGet = await fetch('http://127.0.0.1:8090/api/collections/messages/records?sort=+time');
-    const pbGetData = await pbGet.json();
-    console.log(pbGetData.items);
-    console.log($message);
-    message.set(pbGetData.items);
-    console.log($message);
-    document.querySelector('.conversation__container').scrollTop = 0;     
-    }
+  // async function getMsg(){
+  //   // `http://127.0.0.1:8090/api/collections/messages/records? &sort=+time`
+  //   const pbGet = await fetch(`http://127.0.0.1:8090/api/collections/messages/records?expand = link = ${idClick}`);     
+  //   const pbGetData = await pbGet.json();
+  //   // console.log(pbGetData.items);
+  //   // console.log($message);
+  //   message.set(pbGetData.items);
+  //   // console.log($message);
+  //   document.querySelector('.conversation__container').scrollTop = 0;   
+  //   console.log (`reponse get avec expand link idclick : ${message}`)
+  // }
 
   onMount(async ()=>{
-    await getFromPb();
-  })
+    await getMsg();
+  });
+
+  idClick.subscribe((value) => {
+  if (value) {
+    getMsg();
+  }
+});
 
   let userQuestion = $state("");
 
@@ -35,11 +43,12 @@
   messagesToAdd.set({
     ...add, content: userQuestion,
     is_ai_response: false,
-    time: createTimestamp()
+    time: createTimestamp(),
+    link : $idClick
   });
 
   add = get(messagesToAdd);
-
+  console.log(add);
     try{
       const pbPost = await fetch('http://127.0.0.1:8090/api/collections/messages/records',{
       method:"POST",
@@ -71,7 +80,8 @@
   messagesToAdd.set({
     ...add, content: newAnswer,
     is_ai_response: true,
-    time: createTimestamp()
+    time: createTimestamp(),
+    link :$idClick
   });
 
   add = get(messagesToAdd);
@@ -94,6 +104,7 @@
      }catch(error){
        console.log(`Erreur lors de l'envoi du message : ${error}`);
      }
+    
   }
 
   async function sendToMistral(){
@@ -129,7 +140,7 @@
     questionAsk = userQuestion;
     await postQuestion();
     await postResponse();
-    await getFromPb();
+    await getMsg();
     userQuestion = "";
     } catch (err){
       error =err.message;
@@ -141,9 +152,13 @@
 
 <section class="conversation__content markdown-body">  
   <div class="conversation__container">
-  {#if $message.length > 0}
-    {#each $message as e (e.id) }
-    {#if e.is_ai_response === false}
+    {#if $idClick === null}
+      <p>Merci de choisir ou creer une nouvelle conversation</p>
+      {:else if $idClick !== null && $message.length === 0}
+      <p>Poser votre premiere question</p>
+      {:else}
+      {#each $message as e (e.id) }
+      {#if e.is_ai_response === false}
     <div class="question">
       <p><Markdown md={e.content} /></p>
     </div>
@@ -151,16 +166,14 @@
       <div class="answer ">
         <p><Markdown md={e.content} /></p>
     </div>
+    {/if} 
+    {/each}
     {/if}
-  {/each}
-  {:else}
-  <p>Pas de message a afficher</p>
-  {/if}
   </div>
 
   <div class="question__container">
     <input type="text" id="user__question" placeholder="Tapez votre message..." bind:value={userQuestion}>
-    <button type="button" onclick={sendToMistral}>Poser la question</button>
+    <button type="submit" onclick={sendToMistral}>Poser la question</button>
   </div>
 
 </section>
@@ -181,6 +194,8 @@
     width: 100%;
     height: 90vh;
     border: 1px solid #000;
+    border-bottom: none;
+    border-left: none;
   }
 
   .conversation__container p{
