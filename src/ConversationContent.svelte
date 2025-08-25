@@ -1,7 +1,7 @@
 <script>
-  import { get } from "svelte/store";
+  import { derived, get } from "svelte/store";
   import { messagesToAdd, myKey,getMsg } from "../store";
-  import {message, idClick} from "../store";
+  import {message, idClick, idTitle, showMenu} from "../store";
   import Markdown from 'svelte-exmarkdown';
   import { onMount } from "svelte";
   
@@ -36,6 +36,12 @@
   }
 });
 
+  let answer = $state([]);
+  let newAnswer = "";
+  let questionAsk = $state("Merci de poser une question");
+  let error = null;
+  let loading = false;
+
   let userQuestion = $state("");
 
   async function postQuestion() {
@@ -68,13 +74,6 @@
       console.log(`Erreur lors de l'envoi du message : ${error}`);
     }
   }
-
-  let answer = $state([]);
-  let newAnswer = "";
-  let questionAsk = $state("Merci de poser une question");
-  let error = null;
-  let loading = false;
-
   async function postResponse() {
   let add = get(messagesToAdd);
   messagesToAdd.set({
@@ -85,6 +84,7 @@
   });
 
   add = get(messagesToAdd);
+
 
      try{
        const pbPost = await fetch('http://127.0.0.1:8090/api/collections/messages/records',{
@@ -114,6 +114,7 @@
       return;
     }
 
+    
     try{
       const response = await fetch("https://api.mistral.ai/v1/chat/completions",{
         method: "POST",
@@ -129,7 +130,7 @@
             temperature: 0.7
         })
     });
-
+    console.log(response);
     if(!response.ok){
     throw new Error(`Erreur serveur : ${response.status}`);
     }
@@ -148,10 +149,41 @@
       console.log(err);
     }
   }
+
+  // function toggleConv(){
+  //   console.log("toggle menu conv");
+  //   const menu = document.querySelector(".conversation__history");
+  //   const button = document.querySelector('#convToggle');
+  //   console.log(menu);
+  //   if(menu.style.display === 'none'){
+  //     menu.style.display = 'flex';
+  //     button.textContent = 'x';
+  //   }else{
+  //     menu.style.display = 'none';
+  //     button.textContent = '+';
+  //   }
+  // }
+
+   // Pour lire la valeur dans le template
+  // const menuVisible =derived(showMenu, $showMenu => $showMenu);
+  // console.log(`log de menuvisible ${$menuVisible}`);
+
+  function toggleMenu(){
+    showMenu.update(e =>{
+      console.log(`showMenu avant toggle: ${e}`);
+      const next = !e;
+      console.log(`showMenu apres toggle: ${next}`);
+      return next;
+    });
+  }
+
 </script>
 
-<section class="conversation__content markdown-body">  
+<section class="conversation__content markdown-body">
   <div class="conversation__container">
+    <button type="button" id="convToggle" onclick={toggleMenu}>X</button>
+    
+    <span>Conversation : {$idTitle}</span>
     {#if $idClick === null}
       <p>Merci de choisir ou creer une nouvelle conversation</p>
       {:else if $idClick !== null && $message.length === 0}
@@ -172,13 +204,17 @@
   </div>
 
   <div class="question__container">
-    <input type="text" id="user__question" placeholder="Tapez votre message..." bind:value={userQuestion}>
-    <button type="submit" onclick={sendToMistral}>Poser la question</button>
+    <input type="text" id="user__question" onkeydown={(e) => e.key === "Enter" && sendToMistral()} placeholder="Tapez votre message..." bind:value={userQuestion}>
+    <button type="submit" id="question__post" onclick={sendToMistral}>Poser la question</button>
   </div>
 
 </section>
 
 <style>
+
+  .convToggle{
+    width: 10%;
+  }
     .conversation__content{
     display: flex;
     flex-direction: column;
@@ -194,8 +230,8 @@
     width: 100%;
     height: 90vh;
     border: 1px solid #000;
-    border-bottom: none;
-    border-left: none;
+    /* border-bottom: none;
+    border-left: none; */
   }
 
   .conversation__container p{
@@ -230,9 +266,10 @@
     padding: 1rem;
     background-color: rgb(231, 222, 222);
     width: 100%;
-    border-top: 1px solid #000;
+    border: 1px solid #000;
+    /* border-top: 1px solid #000;
     border-bottom: 1px solid #000;
-    border-right: 1px solid #000;
+    border-right: 1px solid #000; */
   }
 
   #user__question{

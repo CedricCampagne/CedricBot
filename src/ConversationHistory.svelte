@@ -1,8 +1,9 @@
 <script>
   export let conversationHistoryTitle = "Conversations";
   import { onMount } from "svelte";
-  import {conv, convToAdd, idClick, getMsg} from "../store";
+  import {conv, convToAdd, idClick, getMsg, idTitle, showMenu} from "../store";
   import { get } from "svelte/store";
+  import { fade, fly, slide } from "svelte/transition";
 
   async function delConv(id){
     console.log(`del ${id}`);
@@ -23,13 +24,15 @@
         'Content-Type': 'application/json'
       }     
     })
-    getConv();
+    $idClick = null;
+    await getConv();
+    await getMsg();
   }
 
   let userConv = "";
   let error = null;
   // let userConvTitlte = $state("");
-  async function getConv(){
+  async function getConv(id){
     const pbGet = await fetch('http://127.0.0.1:8090/api/collections/conversations/records');
     const pbGetData = await pbGet.json();
     // console.log(pbGetData.items);
@@ -44,10 +47,12 @@
     // console.log(`idclik est : ${$idClick}`);
   })
 
-  function test(id){
+  function test(id, title){
     // console.log(`1 click sur ${id}`);
     idClick.set(id);
-    // console.log(`idClick est : ${id}`);
+    console.log(`idClick est : ${id}`);
+    idTitle.set(title);
+    console.log(`idClick est : ${idTitle}`);
   }
 
   async function postConversation() {
@@ -72,7 +77,7 @@
         throw new Error (`Erreur PB : ${convPost.status}`);
       }
       const result = await convPost.json();
-      console.log(`Conversation ajouté : ${result.title}`);
+      console.log(`Conversation ajouté : ${result.id}`);
     }catch(err){
       error =err.message;
       alert(`l'application a rentré un probleme : ${error}`);
@@ -80,29 +85,25 @@
     }
     userConv = "";
     getConv();
+    // getMsg();
   }
   // postConversation();
+  
 </script>
-
-<section class="conversation__history">
-      <h2 class="conversation__title">{conversationHistoryTitle}</h2>
+{#if $showMenu}
+<section class="conversation__history" transition:fly={{duration: 600, x: -200}}>
+    <h2 class="conversation__title">{conversationHistoryTitle}</h2>  
      {#each $conv as conversation }
-        <li><span onclick={()=>{test(conversation.id)}}>{conversation.title}</span> <button class="li__delete" onclick={()=>{delConv(conversation.id)}}>X</button></li>
+        <li><span onclick={()=>{test(conversation.id,conversation.title)}}>{conversation.title}</span>
+        <button class="li__delete" onclick={()=>{delConv(conversation.id)}}>X</button></li>
      {/each}
       <div class="conversation__input">
-        <input type="text" id="conversation__title" bind:value={userConv} placeholder="Nouveau titre de conversation">
+        <input type="text" id="conversation__title" bind:value={userConv} onkeydown={(e) => e.key === "Enter" && postConversation()} placeholder="Nouveau titre de conversation">
         <button type="button" class="conversion__add"  onclick={postConversation}>Créer</button>
       </div>     
 </section>
-
-<style>
-  h2{
-    font-size: 1.5rem;
-    font-weight: bold;
-    padding-bottom: 0.5rem;
-    border-bottom: 2px solid #fff;
-  }
-
+{/if}
+<style>  
   .conversation__history{
     background-color: rgb(59, 55, 55);
     color: #fff;
@@ -113,6 +114,19 @@
     flex-direction: column;
   }
 
+  .conversation__menu{
+    display: flex;
+    align-items: flex-start;
+  }
+
+  h2{
+      font-size: 1.5rem;
+      font-weight: bold;
+      padding: 0.5rem 0.5rem;
+      border-bottom: 2px solid #fff;
+    }
+
+  
   .conversation__title{
     margin-bottom: 1rem;
   }

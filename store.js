@@ -19,6 +19,11 @@ export const convToAdd = writable({
 });
 
 export let idClick = writable(null);
+export let idTitle = writable("Choisir une conversation");
+
+export let showMenu = writable(true);
+
+
 
 export async function getMsg(){
     const id = get(idClick);
