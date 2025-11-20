@@ -35,16 +35,16 @@
   async function getConv(id){
     const pbGet = await fetch('http://127.0.0.1:8090/api/collections/conversations/records');
     const pbGetData = await pbGet.json();
-    // console.log(pbGetData.items);
+    console.log(pbGetData.items);
     // console.log($conv);
     conv.set(pbGetData.items);
-    console.log($conv);
+    console.log('$conv', $conv);
     // idClick.set()
     }
 
   onMount(async ()=>{
     await getConv();
-    // console.log(`idclik est : ${$idClick}`);
+    console.log(`idclik  onmount est : ${$idClick}`);
   })
 
   function test(id, title){
