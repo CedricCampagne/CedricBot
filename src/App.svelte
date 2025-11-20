@@ -29,6 +29,14 @@
     margin: auto;
   }
 
+  @media (max-width: 975px){
+    .main__container{
+        display: flex;
+        flex-direction: column;
+        padding: 0rem;
+    }
+  }
+
   @media (max-width: 640px){
     .main__container{
       display: flex;

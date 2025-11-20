@@ -86,10 +86,8 @@
     }
     userConv = "";
     getConv();
-    // getMsg();
   }
-  // postConversation();
-  
+ 
 </script>
 {#if $showMenu}
 <section class="conversation__history" transition:fly={{duration: 600, x: -200}}>
@@ -106,7 +104,7 @@
 {/if}
 <style>  
   .conversation__history{
-    background-color: rgb(59, 55, 55);
+    background-color: var(--conversation-history-bg);
     color: #fff;
     width: 200px;
     height: 90vh;
@@ -136,23 +134,28 @@
     margin: 0.5rem;
     padding: 0.2rem;
     cursor: pointer;
+    list-style: none;
   }
 
-  li:hover {
-    background-color : rgb(221, 221, 221);
-    color: #000;
+  span:hover {
+    background-color: var(--conversation-history-bg);
+    color: #4A7DFF;
     transition: 0.3s ease-in-out;
 
   }
 
   .li__delete{
-    color: #fff;
-    background-color: blue;
+    color: #4A7DFF;
+    background-color: #fff;
     border: none;
     cursor: pointer;
     margin-left: 0.5rem;
   }
 
+  .li__delete:hover{
+    color: #4A7DFF;
+    background-color: var(--conversation-history-bg);
+  }
   .conversation__input{
     margin-top: auto;
     display: flex;
@@ -172,15 +175,14 @@
 
   .conversion__add{
     color: #fff;
-    background-color: blue;
+    background-color: var(--messages-ia);
     border: none;
     cursor: pointer;
-    padding: 0.5rem;
-   
+    padding: 0.5rem; 
   }
 
   
-  @media (max-width: 640px){
+  @media (max-width: 975px){
     .conversation__history{
     width: 100%;
     height: auto;

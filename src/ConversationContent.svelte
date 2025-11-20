@@ -135,24 +135,6 @@
     }
   }
 
-  // function toggleConv(){
-  //   console.log("toggle menu conv");
-  //   const menu = document.querySelector(".conversation__history");
-  //   const button = document.querySelector('#convToggle');
-  //   console.log(menu);
-  //   if(menu.style.display === 'none'){
-  //     menu.style.display = 'flex';
-  //     button.textContent = 'x';
-  //   }else{
-  //     menu.style.display = 'none';
-  //     button.textContent = '+';
-  //   }
-  // }
-
-   // Pour lire la valeur dans le template
-  // const menuVisible =derived(showMenu, $showMenu => $showMenu);
-  // console.log(`log de menuvisible ${$menuVisible}`);
-
   function toggleMenu(){
     showMenu.update(e =>{
       console.log(`showMenu avant toggle: ${e}`);
@@ -165,10 +147,17 @@
 </script>
 
 <section class="conversation__content markdown-body">
+  <div class="toggle">
+    <button type="button" id="convToggle" onclick={toggleMenu}>
+      {#if $showMenu}
+        ✖️
+      {:else}
+        ☰
+      {/if}
+      </button>
+    <span>Conversation en cours : {$idTitle}</span>
+  </div>
   <div class="conversation__container">
-    <button type="button" id="convToggle" onclick={toggleMenu}>X</button>
-    
-    <span>Conversation : {$idTitle}</span>
     {#if !$idClick}
   <p>Merci de choisir ou créer une conversation</p>
 
@@ -201,50 +190,50 @@
 
 <style>
 
-  .convToggle{
-    width: 10%;
-  }
-    .conversation__content{
+
+  .conversation__content{
     display: flex;
     flex-direction: column;
     align-items: center;
     width: 100%;
     height: 90vh;
-    background-color: rgb(250, 248, 248); 
+    background-color: var(--messages-container);
+    color: #fff;
+    position: relative;
   }
 
   .conversation__container{
+    padding: 1rem;
     margin-top: 5rem;
     overflow-y: scroll;
     width: 100%;
     height: 90vh;
-    border: 1px solid #000;
-    /* border-bottom: none;
-    border-left: none; */
+    border: 1px solid var(--border-color);
   }
 
-  .conversation__container p{
+  .conversation__container > p{
     margin-top: 5rem;
     text-align: center;
   }
+
   .question{
     width: 30%;
-    margin-top: 2rem;
     margin-bottom: 2rem ;
+    margin-top: 2rem ;
     margin-left: auto;
     padding: 1rem;
-    background-color: #fff;
+    background-color: var(--messages-user);
     border-radius: 10px;
+    text-align: center;  
   }
 
   .answer{
-    background-color: rgb(231, 222, 222);
+    background-color: var(--messages-ia);
     padding: 1rem;
-    margin-right: auto;
-    margin-left: auto;
-    margin-bottom: 2rem;
+    margin: 1rem;
     width: 80%;
     border-radius: 10px;
+    text-align: center;
   }
 
   input[type="text"]{
@@ -252,42 +241,100 @@
   }
 
   .question__container{
-    padding: 1rem;
-    background-color: rgb(231, 222, 222);
+    padding: 1.5rem;
+    background-color: var(--messages-container);
     width: 100%;
-    border: 1px solid #000;
-    /* border-top: 1px solid #000;
-    border-bottom: 1px solid #000;
-    border-right: 1px solid #000; */
+    border: 1px solid var(--border-color);
   }
 
+  #question__post{
+    background-color: var(--messages-ia);
+    color: var(--main-text-color);
+    padding: 0.5rem;
+    margin-left: 1rem;
+  }
   #user__question{
     width: 80%;
   }
 
-  @media (max-width: 1120px) {
+  .toggle{
+    position: absolute;
+    top: 0;
+    width: 95%;
+    background-color: var(--conversation-history-bg);
+    display: flex;
+    justify-content: center;
+    padding: 0.5rem;
+    
+  }
+  #convToggle{
+    background-color: var(--messages-ia);
+    color: var(--main-text-color);
+  }
+
+  
+  @media (max-width: 1290px) {
+
+  .conversation__container{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
   :global(.conversation__content) {
   display: flex;
   flex-direction: column;
-  align-items: stretch; /* permet aux enfants de prendre toute la largeur */
+  max-width: 100%;
+  overflow-y: hidden;
 }
 
   .question,
   .answer {
-    width: 80%;
+    max-width: 80%;
+  }
+
+  .question__container{
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  #question__post, #user__question{
+    width: 50%;
+    margin: 0;
+  }
+}
+
+@media (max-width: 975px) {
+  :global(.conversation__content){
+    display: flex;
+    flex-direction: column;
+    max-width: 100%;
+  }
+
+  .question,
+  .answer {
+    width: 100%;
     margin: 1rem; /* pas besoin de margin: auto */
+    font-size: medium;
+  }
+  
+  .toggle{
+    width:95%;
   }
 }
 
-@media (max-width: 640px){
-    .question__container{
-        display: flex;
-        flex-direction: column;
-    }
-
-    input[type="text"]{
-    margin-bottom: 0.2rem;
+@media(max-width: 640px){
+  .question,
+  .answer {
+    font-size: small;
   }
-
 }
+
+@media(max-width: 640px){
+  .question,
+  .answer {
+    font-size: x-small;
+  }
+}
+
 </style>
