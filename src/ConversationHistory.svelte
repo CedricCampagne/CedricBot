@@ -53,6 +53,7 @@
     console.log(`idClick est : ${id}`);
     idTitle.set(title);
     console.log(`idClick est : ${idTitle}`);
+    getMsg();
   }
 
   async function postConversation() {

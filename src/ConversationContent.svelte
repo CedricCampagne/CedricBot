@@ -10,22 +10,7 @@
      // Utilisation de Date.now() qui retourne un nombre (millisecondes depuis 1970)
      return Date.now();
    }
-  // let monTimestamp = createTimestamp() ;
-  // monTimestamp = Number(monTimestamp);
-  // console.log(monTimestamp);
-
-  // async function getMsg(){
-  //   // `http://127.0.0.1:8090/api/collections/messages/records? &sort=+time`
-  //   const pbGet = await fetch(`http://127.0.0.1:8090/api/collections/messages/records?expand = link = ${idClick}`);     
-  //   const pbGetData = await pbGet.json();
-  //   // console.log(pbGetData.items);
-  //   // console.log($message);
-  //   message.set(pbGetData.items);
-  //   // console.log($message);
-  //   document.querySelector('.conversation__container').scrollTop = 0;   
-  //   console.log (`reponse get avec expand link idclick : ${message}`)
-  // }
-
+  
   onMount(async ()=>{
     await getMsg();
   });
@@ -50,7 +35,7 @@
     ...add, content: userQuestion,
     is_ai_response: false,
     time: createTimestamp(),
-    link : $idClick
+    field : $idClick
   });
 
   add = get(messagesToAdd);
@@ -80,7 +65,7 @@
     ...add, content: newAnswer,
     is_ai_response: true,
     time: createTimestamp(),
-    link :$idClick
+    field :$idClick
   });
 
   add = get(messagesToAdd);
@@ -123,7 +108,7 @@
             "Content-Type": "application/json"
         },
         body: JSON.stringify({
-            model: "mistral-large-latest",
+            model: "mistral-small-latest",
             messages: [
                         { role: "user", content: userQuestion }
             ],
@@ -184,23 +169,27 @@
     <button type="button" id="convToggle" onclick={toggleMenu}>X</button>
     
     <span>Conversation : {$idTitle}</span>
-    {#if $idClick === null}
-      <p>Merci de choisir ou creer une nouvelle conversation</p>
-      {:else if $idClick !== null && $message.length === 0}
-      <p>Poser votre premiere question</p>
-      {:else}
-      {#each $message as e (e.id) }
-      {#if e.is_ai_response === false}
-    <div class="question">
-      <p><Markdown md={e.content} /></p>
-    </div>
-    {:else}
-      <div class="answer ">
+    {#if !$idClick}
+  <p>Merci de choisir ou créer une conversation</p>
+
+{:else if $message.length === 0}
+  <p>Posez votre première question</p>
+
+{:else}
+  {#each $message as e (e.id)}
+    {#if !e.is_ai_response}
+      <div class="question">
         <p><Markdown md={e.content} /></p>
-    </div>
-    {/if} 
-    {/each}
+      </div>
+    {:else}
+      <div class="answer">
+        <p><Markdown md={e.content} /></p>
+      </div>
     {/if}
+  {/each}
+{/if}
+
+
   </div>
 
   <div class="question__container">
