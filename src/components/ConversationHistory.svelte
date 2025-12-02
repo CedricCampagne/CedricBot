@@ -23,8 +23,8 @@
         <button class="li__delete" on:click={()=>delConv(conversation.id)}>X</button></li>
      {/each}
       <div class="conversation__input">
-        <input type="text" id="conversation__title" bind:value={userConv} on:keydown={(e) => e.key === "Enter" && postConversation(userConv)} placeholder="Nouveau titre de conversation">
-        <button type="button" class="conversion__add" on:click={() => postConversation(userConv)} >Créer</button>
+        <input type="text" id="conversation__title" bind:value={userConv} on:keydown={(e) => {e.key === "Enter" && postConversation(userConv);userConv="";}} placeholder="Nouveau titre de conversation">
+        <button type="button" class="conversion__add" on:click={() => {postConversation(userConv); userConv="";}} >Créer</button>
       </div>     
 </section>
 {/if}

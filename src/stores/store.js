@@ -1,15 +1,14 @@
 import { get, writable} from "svelte/store";
 
-const savedKey = localStorage.getItem("apiKeys");
-export let myKey = writable(savedKey) ;
+// const savedKey = localStorage.getItem("apiKeys");
+// export let myKey = writable(savedKey) ;
 
 export const message = writable([]);
 export const messagesToAdd = writable({
-    id:"",
     content:"test de add vers pb",
     is_ai_response: false,
     time: null,
-    link: ""
+    field: ""
 });
 
 export const conv = writable([]);
@@ -24,27 +23,27 @@ export let showMenu = writable(true);
 
 
 
-export async function getMsg() {
-  const id = get(idClick); // ID string
-  if (!id) return;
+// export async function getMsg() {
+//   const id = get(idClick); // ID string
+//   if (!id) return;
 
-  console.log('getidClick', id);
+//   console.log('getidClick', id);
 
-  const res = await fetch(
-    `http://127.0.0.1:8090/api/collections/messages/records?filter=field="${id}"&sort=+time`
-  );
+//   const res = await fetch(
+//     `http://127.0.0.1:8090/api/collections/messages/records?filter=field="${id}"&sort=+time`
+//   );
 
-  const data = await res.json();
-  console.log("Messages récupérés:", data.items); // Devrait contenir les messages
-  message.set(data.items);
+//   const data = await res.json();
+//   console.log("Messages récupérés:", data.items); // Devrait contenir les messages
+//   message.set(data.items);
 
-  // Scroll auto
-  const container = document.querySelector(".conversation__container");
-  if (container) {
-    setTimeout(() => {
-      container.scrollTop = container.scrollHeight;
-    }, 50);
-  }
-}
+//   // Scroll auto
+//   const container = document.querySelector(".conversation__container");
+//   if (container) {
+//     setTimeout(() => {
+//       container.scrollTop = container.scrollHeight;
+//     }, 50);
+//   }
+// }
 
 

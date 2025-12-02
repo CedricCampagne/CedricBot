@@ -6,7 +6,7 @@
   import ConversationHistory from './components/ConversationHistory.svelte';
   import ConversationContent from './components/ConversationContent.svelte';
   import Token from './components/Token.svelte';
-  import { myKey } from "./stores/store.js";
+  import { myKey} from './services/key.js';
 
 </script>
 

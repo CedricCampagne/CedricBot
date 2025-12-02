@@ -1,139 +1,24 @@
 <script>
-  import { derived, get } from "svelte/store";
-  import { messagesToAdd, myKey,getMsg } from "../stores/store.js";
   import {message, idClick, idTitle, showMenu} from "../stores/store.js";
   import Markdown from 'svelte-exmarkdown';
   import { onMount } from "svelte";
-  
+  import { getMsg, sendToMistral } from '../services/messages.js';
 
-   function createTimestamp() {
-     // Utilisation de Date.now() qui retourne un nombre (millisecondes depuis 1970)
-     return Date.now();
-   }
-  
-  onMount(async ()=>{
-    await getMsg();
+  onMount(() => {
+    const unsubscribe = idClick.subscribe((value) => {
+      if (value) {
+        getMsg();
+      }
+    });
+    return unsubscribe; // pour nettoyer la subscription quand le composant est détruit
   });
 
-  idClick.subscribe((value) => {
-  if (value) {
-     getMsg();
-  }
-});
-
   let answer = $state([]);
-  let newAnswer = "";
   let questionAsk = $state("Merci de poser une question");
   let error = null;
   let loading = false;
 
   let userQuestion = $state("");
-
-  async function postQuestion() {
-  let add = get(messagesToAdd);
-  messagesToAdd.set({
-    ...add, content: userQuestion,
-    is_ai_response: false,
-    time: createTimestamp(),
-    field : $idClick
-  });
-
-  add = get(messagesToAdd);
-  console.log(add);
-    try{
-      const pbPost = await fetch('http://127.0.0.1:8090/api/collections/messages/records',{
-      method:"POST",
-      headers:{
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(add)
-    });
-
-    if(!pbPost.ok){
-      throw new Error(`Erreur PB : ${pbPost.status}`);
-    }
-    const result = await pbPost.json();
-  //  console.log(`Message ajouté : ${result.content}`);
-
-    }catch(error){
-      console.log(`Erreur lors de l'envoi du message : ${error}`);
-    }
-  }
-  async function postResponse() {
-  let add = get(messagesToAdd);
-  messagesToAdd.set({
-    ...add, content: newAnswer,
-    is_ai_response: true,
-    time: createTimestamp(),
-    field :$idClick
-  });
-
-  add = get(messagesToAdd);
-
-
-     try{
-       const pbPost = await fetch('http://127.0.0.1:8090/api/collections/messages/records',{
-       method:"POST",
-       headers:{
-         'Content-Type': 'application/json'
-       },
-       body: JSON.stringify(add)
-     });
-
-     if(!pbPost.ok){
-       throw new Error(`Erreur PB : ${pbPost.status}`);
-     }
-     const result = await pbPost.json();
-     console.log(`Message ajouté : ${result.content}`);
-
-     }catch(error){
-       console.log(`Erreur lors de l'envoi du message : ${error}`);
-     }
-    
-  }
-
-  async function sendToMistral(){
-    if(!userQuestion){
-      console.log("chaine vide ou falsy");
-      alert("Merci de poser votre question");
-      return;
-    }
-
-    
-    try{
-      const response = await fetch("https://api.mistral.ai/v1/chat/completions",{
-        method: "POST",
-        headers: {
-            "Authorization": `Bearer ${$myKey}`,
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({
-            model: "mistral-small-latest",
-            messages: [
-                        { role: "user", content: userQuestion }
-            ],
-            temperature: 0.7
-        })
-    });
-    console.log(response);
-    if(!response.ok){
-    throw new Error(`Erreur serveur : ${response.status}`);
-    }
-
-    const data = await response.json();
-    newAnswer = data.choices[0].message.content;
-    answer.push(newAnswer);
-    questionAsk = userQuestion;
-    await postQuestion();
-    await postResponse();
-    await getMsg();
-    userQuestion = "";
-    } catch (err){
-      error =err.message;
-      alert(`l'application a rentré un probleme : ${error}`);
-      console.log(err);
-    }
-  }
 
   function toggleMenu(){
     showMenu.update(e =>{
@@ -147,7 +32,7 @@
 
 <section class="conversation__content markdown-body">
   <div class="toggle">
-    <button type="button" id="convToggle" onclick={toggleMenu}>
+    <button type="button" id="convToggle" on:click={()=>toggleMenu}>
       {#if $showMenu}
         ✖️
       {:else}
@@ -158,31 +43,27 @@
   </div>
   <div class="conversation__container">
     {#if !$idClick}
-  <p>Merci de choisir ou créer une conversation</p>
-
-{:else if $message.length === 0}
-  <p>Posez votre première question</p>
-
-{:else}
-  {#each $message as e (e.id)}
-    {#if !e.is_ai_response}
-      <div class="question">
-        <p><Markdown md={e.content} /></p>
-      </div>
+      <p>Merci de choisir ou créer une conversation</p>
+    {:else if $message.length === 0}
+      <p>Posez votre première question</p>
     {:else}
-      <div class="answer">
-        <p><Markdown md={e.content} /></p>
-      </div>
+    {#each $message as e (e.id)}
+      {#if !e.is_ai_response}
+        <div class="question">
+          <p><Markdown md={e.content} /></p>
+        </div>
+      {:else}
+        <div class="answer">
+          <p><Markdown md={e.content} /></p>
+        </div>
+      {/if}
+      {/each}
     {/if}
-  {/each}
-{/if}
-
-
   </div>
 
   <div class="question__container">
-    <input type="text" id="user__question" onkeydown={(e) => e.key === "Enter" && sendToMistral()} placeholder="Tapez votre message..." bind:value={userQuestion}>
-    <button type="submit" id="question__post" onclick={sendToMistral}>Poser la question</button>
+    <input type="text" id="user__question" on:keydown={(e) => {e.key === "Enter" && sendToMistral(userQuestion);userQuestion="";}} placeholder="Tapez votre message..." bind:value={userQuestion}>
+    <button type="submit" id="question__post" on:click={ () => {sendToMistral(userQuestion);userQuestion="";}}>Poser la question</button>
   </div>
 
 </section>
