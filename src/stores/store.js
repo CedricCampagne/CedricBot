@@ -14,7 +14,6 @@ export const messagesToAdd = writable({
 
 export const conv = writable([]);
 export const convToAdd = writable({
-    id:"",
     title:"conv added"
 });
 
