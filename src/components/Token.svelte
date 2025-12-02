@@ -14,6 +14,10 @@
        savedKey(keyInput);
        keyInput="";
     }
+
+    onMount (()=>{
+        loadKey();
+    })
 </script>
 
 <section class="form__token">
