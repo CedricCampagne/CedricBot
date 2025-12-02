@@ -8,9 +8,11 @@
   async function delConv(id){
     console.log(`del ${id}`);
 
-    const msgDel = await fetch(`http://127.0.0.1:8090/api/collections/messages/records?filter=link="${id}"`)
+    const msgDel = await fetch(`http://127.0.0.1:8090/api/collections/messages/records?filter=field='${id}'`)
+    console.log('url de del', msgDel);
     const dataToDel = await msgDel.json();
     console.log(dataToDel);
+    
       
     for (const msg of dataToDel.items){
       await fetch(`http://127.0.0.1:8090/api/collections/messages/records/${msg.id}`,{
@@ -86,16 +88,14 @@
     }
     userConv = "";
     getConv();
-    // getMsg();
   }
-  // postConversation();
-  
+ 
 </script>
 {#if $showMenu}
 <section class="conversation__history" transition:fly={{duration: 600, x: -200}}>
     <h2 class="conversation__title">{conversationHistoryTitle}</h2>  
      {#each $conv as conversation }
-        <li><span onclick={()=>{test(conversation.id,conversation.title)}}>{conversation.title}</span>
+        <li><button class="li_conv" type="button" onclick={()=>{test(conversation.id,conversation.title)}}>{conversation.title}</button>
         <button class="li__delete" onclick={()=>{delConv(conversation.id)}}>X</button></li>
      {/each}
       <div class="conversation__input">
@@ -106,7 +106,7 @@
 {/if}
 <style>  
   .conversation__history{
-    background-color: rgb(59, 55, 55);
+    background-color: var(--conversation-history-bg);
     color: #fff;
     width: 200px;
     height: 90vh;
@@ -136,23 +136,32 @@
     margin: 0.5rem;
     padding: 0.2rem;
     cursor: pointer;
+    list-style: none;
   }
 
-  li:hover {
-    background-color : rgb(221, 221, 221);
-    color: #000;
+  .li_conv{
+    all: unset;
+  }
+
+  .li_conv:hover {
+    background-color: var(--conversation-history-bg);
+    color: #4A7DFF;
     transition: 0.3s ease-in-out;
 
   }
 
   .li__delete{
-    color: #fff;
-    background-color: blue;
+    color: #4A7DFF;
+    background-color: #fff;
     border: none;
     cursor: pointer;
     margin-left: 0.5rem;
   }
 
+  .li__delete:hover{
+    color: #4A7DFF;
+    background-color: var(--conversation-history-bg);
+  }
   .conversation__input{
     margin-top: auto;
     display: flex;
@@ -172,15 +181,14 @@
 
   .conversion__add{
     color: #fff;
-    background-color: blue;
+    background-color: var(--messages-ia);
     border: none;
     cursor: pointer;
-    padding: 0.5rem;
-   
+    padding: 0.5rem; 
   }
 
   
-  @media (max-width: 640px){
+  @media (max-width: 975px){
     .conversation__history{
     width: 100%;
     height: auto;
