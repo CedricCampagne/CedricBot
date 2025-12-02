@@ -1,7 +1,7 @@
 <script>
   import { derived, get } from "svelte/store";
-  import { messagesToAdd, myKey,getMsg } from "../store";
-  import {message, idClick, idTitle, showMenu} from "../store";
+  import { messagesToAdd, myKey,getMsg } from "../stores/store.js";
+  import {message, idClick, idTitle, showMenu} from "../stores/store.js";
   import Markdown from 'svelte-exmarkdown';
   import { onMount } from "svelte";
   
@@ -143,7 +143,6 @@
       return next;
     });
   }
-
 </script>
 
 <section class="conversation__content markdown-body">

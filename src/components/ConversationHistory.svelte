@@ -1,7 +1,7 @@
 <script>
   export let conversationHistoryTitle = "Conversations";
   import { onMount } from "svelte";
-  import {conv, convToAdd, idClick, getMsg, idTitle, showMenu} from "../store";
+  import {conv, convToAdd, idClick, getMsg, idTitle, showMenu} from '../stores/store.js';
   import { get } from "svelte/store";
   import { fade, fly, slide } from "svelte/transition";
 

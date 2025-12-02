@@ -1,5 +1,5 @@
 <script>
-    import { myKey } from "../store";
+    import { myKey } from "../stores/store.js";
     // export let myKey = localStorage.getItem("apiKeys");
    export let apiKey = localStorage.getItem("apiKeys");
     myKey.set(apiKey);
