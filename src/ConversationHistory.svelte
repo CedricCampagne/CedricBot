@@ -8,9 +8,11 @@
   async function delConv(id){
     console.log(`del ${id}`);
 
-    const msgDel = await fetch(`http://127.0.0.1:8090/api/collections/messages/records?filter=link="${id}"`)
+    const msgDel = await fetch(`http://127.0.0.1:8090/api/collections/messages/records?filter=field='${id}'`)
+    console.log('url de del', msgDel);
     const dataToDel = await msgDel.json();
     console.log(dataToDel);
+    
       
     for (const msg of dataToDel.items){
       await fetch(`http://127.0.0.1:8090/api/collections/messages/records/${msg.id}`,{
@@ -93,7 +95,7 @@
 <section class="conversation__history" transition:fly={{duration: 600, x: -200}}>
     <h2 class="conversation__title">{conversationHistoryTitle}</h2>  
      {#each $conv as conversation }
-        <li><span onclick={()=>{test(conversation.id,conversation.title)}}>{conversation.title}</span>
+        <li><button class="li_conv" type="button" onclick={()=>{test(conversation.id,conversation.title)}}>{conversation.title}</button>
         <button class="li__delete" onclick={()=>{delConv(conversation.id)}}>X</button></li>
      {/each}
       <div class="conversation__input">
@@ -137,7 +139,11 @@
     list-style: none;
   }
 
-  span:hover {
+  .li_conv{
+    all: unset;
+  }
+
+  .li_conv:hover {
     background-color: var(--conversation-history-bg);
     color: #4A7DFF;
     transition: 0.3s ease-in-out;
