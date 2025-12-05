@@ -3,10 +3,10 @@
   import viteLogo from '/vite.svg'
   import Counter from './lib/Counter.svelte'
   import { onMount } from 'svelte';
-  import ConversationHistory from './ConversationHistory.svelte';
-  import ConversationContent from './ConversationContent.svelte';
-  import Token from './Token.svelte';
-  import { myKey } from "../store";
+  import ConversationHistory from './components/ConversationHistory.svelte';
+  import ConversationContent from './components/ConversationContent.svelte';
+  import Token from './components/Token.svelte';
+  import { myKey} from './services/key.js';
 
 </script>
 
@@ -27,6 +27,14 @@
     padding: 2rem;
     width: 80%;
     margin: auto;
+  }
+
+  @media (max-width: 975px){
+    .main__container{
+        display: flex;
+        flex-direction: column;
+        padding: 0rem;
+    }
   }
 
   @media (max-width: 640px){

@@ -1,8 +1,9 @@
 <script>
-    import { myKey } from "../store";
-    // export let myKey = localStorage.getItem("apiKeys");
-   export let apiKey = localStorage.getItem("apiKeys");
-    myKey.set(apiKey);
+    import { onMount } from "svelte";
+    import { myKey, loadKey, savedKey} from '../services/key.js';
+   
+//    export let apiKey = localStorage.getItem("apiKeys");
+//     myKey.set(apiKey);
    
     // myKey.set(apiKey);
     // console.log(!$myKey);
@@ -10,11 +11,13 @@
     let keyInput = "";
     function tokenAdd(event){
         event.preventDefault();
-        console.log(keyInput);
-        localStorage.setItem("apiKeys" , keyInput);
-        apiKey = localStorage.getItem("apiKeys");
-        myKey.set(apiKey);
+       savedKey(keyInput);
+       keyInput="";
     }
+
+    onMount (()=>{
+        loadKey();
+    })
 </script>
 
 <section class="form__token">
@@ -24,9 +27,7 @@
             <label for="token">Merci de renseigner votre clé API Mistral</label>
             <input type="text" id="token" bind:value={keyInput}>
             <button type="submit" onclick={tokenAdd}>Valider</button>
-        {:else}
-            <p>Votre clé API est enregistrée</p>
-            <!-- {:else}
+        <!-- {:else}
             <p>Votre clé API mistral est bien enregistrée</p>   
             <button type="submit">Continuer vers l'application</button> -->
         {/if}
@@ -51,7 +52,7 @@
         align-items: center;
         
     }
-
+    
     label, #token, button{
         margin: 1rem;
         width: 90%;
